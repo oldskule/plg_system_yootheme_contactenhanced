@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>System - YOOtheme Contact Enhanced Source</name>
+    <version>1.0.0b1</version>
+    <creationDate>November 2025</creationDate>
+    <author>mamboSchools</author>
+    <authorEmail>info@mamboschools.com</authorEmail>
+    <description>Integrates Contact Enhanced with YOOtheme Pro Dynamic Content.</description>
+    <namespace>YOOtheme\Source\ContactEnhanced</namespace>
+    <files>
+        <filename plugin="yootheme_contactenhanced">yootheme_contactenhanced.php</filename>
+        <folder>src</folder>
+    </files>
+</extension>
