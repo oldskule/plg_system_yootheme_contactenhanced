@@ -93,6 +93,16 @@ class ContactEnhancedQueryType
 
     public static function resolveList($root, array $args)
     {
+        // If we are rendering inside a category context and no catid filter was provided,
+        // default to the current category so menu-assigned category pages only show their items.
+        if (empty($args['catid'])) {
+            if (isset($root['params']['category']->id)) {
+                $args['catid'] = [(int) $root['params']['category']->id];
+            } else {
+                $args['catid'] = [(int) Factory::getApplication()->input->getInt('id')];
+            }
+        }
+
         $db = Factory::getContainer()->get('DatabaseDriver');
         $query = $db->getQuery(true)
             ->select('*')
