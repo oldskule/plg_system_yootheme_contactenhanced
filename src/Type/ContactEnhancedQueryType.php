@@ -41,6 +41,22 @@ class ContactEnhancedQueryType
                         'limit' => [
                             'type' => 'Int',
                         ],
+                        'order' => [
+                            'type' => 'String',
+                        ],
+                        'order_direction' => [
+                            'type' => 'String',
+                        ],
+                        'catid' => [
+                            'type' => [
+                                'listOf' => 'String',
+                            ],
+                        ],
+                        'lang' => [
+                            'type' => [
+                                'listOf' => 'String',
+                            ],
+                        ],
                     ],
                     'metadata' => [
                         'label' => 'Contact Enhanceds',
@@ -99,6 +115,24 @@ class ContactEnhancedQueryType
                 $query->where('language IN (' . implode(',', array_unique($quoted)) . ')');
             }
         }
+
+        // Ordering
+        $allowedOrder = [
+            'ordering',
+            'name',
+            'created',
+            'modified',
+            'hits',
+            'publish_up',
+            'publish_down',
+            'id',
+        ];
+        $order = in_array($args['order'] ?? '', $allowedOrder, true)
+            ? $args['order']
+            : 'ordering';
+        $direction = strtoupper($args['order_direction'] ?? 'ASC');
+        $direction = in_array($direction, ['ASC', 'DESC'], true) ? $direction : 'ASC';
+        $query->order($db->quoteName($order) . ' ' . $direction);
 
         if (isset($args['limit'])) {
             $db->setQuery($query, $args['offset'] ?? 0, $args['limit']);
