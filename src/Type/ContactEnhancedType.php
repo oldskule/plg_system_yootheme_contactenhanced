@@ -41,6 +41,13 @@ class ContactEnhancedType
                         'label' => trans('Category ID'),
                     ],
                 ],
+                'category_title' => [
+                    'type' => 'String',
+                    'metadata' => [
+                        'label' => trans('Category Title'),
+                        'filters' => ['limit', 'preserve'],
+                    ],
+                ],
                 'email_to' => [
                     'type' => 'String',
                     'metadata' => [

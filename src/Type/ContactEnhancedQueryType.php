@@ -8,7 +8,7 @@ use Idealextensions\Component\Contactenhanced\Site\Helper\RouteHelper;
 
 class ContactEnhancedQueryType
 {
-    protected static $view = ['com_contactenhanced.contact', 'com_contactenhanced.category'];
+    protected static $view = ['com_contactenhanced.contact', 'com_contactenhanced.category', 'com_contactenhanced.categories'];
 
     public static function config()
     {
@@ -66,6 +66,19 @@ class ContactEnhancedQueryType
                         'call' => __CLASS__ . '::resolveList',
                     ],
                 ],
+                'contactenhanced_thumbnails' => [
+                    'type' => [
+                        'listOf' => 'ContactEnhanced',
+                    ],
+                    'metadata' => [
+                        'label' => 'Contact Enhanced Thumbnails',
+                        'group' => 'Contact Enhanced',
+                        'view' => ['com_contactenhanced.categories'],
+                    ],
+                    'extensions' => [
+                        'call' => __CLASS__ . '::resolveItems',
+                    ],
+                ],
             ],
         ];
     }
@@ -75,9 +88,14 @@ class ContactEnhancedQueryType
         if (isset($args['id'])) {
             $db = Factory::getContainer()->get('DatabaseDriver');
             $query = $db->getQuery(true)
-                ->select('*')
-                ->from('#__ce_contacts')
-                ->where('id = :id')
+                ->select('c.*')
+                ->select($db->quoteName('cat.title', 'category_title'))
+                ->from($db->quoteName('#__ce_contacts', 'c'))
+                ->leftJoin(
+                    $db->quoteName('#__categories', 'cat') .
+                    ' ON ' . $db->quoteName('cat.id') . ' = ' . $db->quoteName('c.catid')
+                )
+                ->where($db->quoteName('c.id') . ' = :id')
                 ->bind(':id', $args['id']);
 
             $db->setQuery($query);
@@ -89,6 +107,23 @@ class ContactEnhancedQueryType
         }
 
         return null;
+    }
+
+    /**
+     * Resolver for the 'contactenhanced_thumbnails' field.
+     *
+     * The Categories/Thumbnails view pre-builds a flat array of contacts
+     * across all child categories. MatchTemplate passes it as params['items'].
+     * We just run each item through mapContact() to ensure all computed
+     * fields (slug, links, category_title) are present.
+     */
+    public static function resolveItems($root, array $args): array
+    {
+        // LoadTemplate spreads params directly into the builder root context,
+        // so 'items' (set by MatchTemplate) is at $root['items'], not $root['params']['items'].
+        $items = $root['items'] ?? [];
+
+        return array_values(array_filter(array_map([__CLASS__, 'mapContact'], $items)));
     }
 
     public static function resolveList($root, array $args)
@@ -105,9 +140,14 @@ class ContactEnhancedQueryType
 
         $db = Factory::getContainer()->get('DatabaseDriver');
         $query = $db->getQuery(true)
-            ->select('*')
-            ->from('#__ce_contacts')
-            ->where('published = 1');
+            ->select('c.*')
+            ->select($db->quoteName('cat.title', 'category_title'))
+            ->from($db->quoteName('#__ce_contacts', 'c'))
+            ->leftJoin(
+                $db->quoteName('#__categories', 'cat') .
+                ' ON ' . $db->quoteName('cat.id') . ' = ' . $db->quoteName('c.catid')
+            )
+            ->where($db->quoteName('c.published') . ' = 1');
 
         if (!empty($args['catid'])) {
             $catids = array_filter(array_map('intval', (array) $args['catid']));
@@ -162,6 +202,24 @@ class ContactEnhancedQueryType
         $contact->slug = $contact->alias ? "{$contact->id}:{$contact->alias}" : (string) $contact->id;
         $lang = $contact->language ?? '*';
         $catid = (int) ($contact->catid ?? 0);
+
+        // Populate category_title if it was not already fetched via JOIN
+        // (e.g. when the contact object comes from the Joomla component's own query).
+        if (!isset($contact->category_title) && $catid) {
+            try {
+                $db = Factory::getContainer()->get('DatabaseDriver');
+                $contact->category_title = $db->setQuery(
+                    $db->getQuery(true)
+                        ->select($db->quoteName('title'))
+                        ->from($db->quoteName('#__categories'))
+                        ->where($db->quoteName('id') . ' = ' . $catid)
+                )->loadResult() ?: '';
+            } catch (\Throwable $e) {
+                $contact->category_title = '';
+            }
+        } elseif (!isset($contact->category_title)) {
+            $contact->category_title = '';
+        }
 
         // Routes are helpful for dynamic linking in templates.
         $contactRoute = RouteHelper::getContactRoute($contact->slug, $catid, $lang);

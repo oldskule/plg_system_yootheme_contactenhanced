@@ -30,47 +30,47 @@ class LoadBuilderConfig
                                 'catid' => [
                                     'label' => trans('Limit by Categories'),
                                     'type' => 'select',
-                        'default' => [],
-                        'options' => [['evaluate' => "yootheme.builder['com_contactenhanced.categories']"]],
-                        'attrs' => [
-                            'multiple' => true,
-                            'class' => 'uk-height-small',
+                                    'default' => [],
+                                    'options' => [['evaluate' => "yootheme.builder['com_contactenhanced.categories']"]],
+                                    'attrs' => [
+                                        'multiple' => true,
+                                        'class' => 'uk-height-small',
+                                    ],
+                                ],
+                                'lang' => [
+                                    'label' => trans('Limit by Language'),
+                                    'type' => 'select',
+                                    'defaultIndex' => 0,
+                                    'options' => [['evaluate' => 'yootheme.builder.languages']],
+                                    'show' => 'yootheme.builder.languages.length > 1 || lang',
+                                ],
+                                'order' => [
+                                    'label' => trans('Order By'),
+                                    'type' => 'select',
+                                    'default' => 'ordering',
+                                    'options' => [
+                                        ['value' => 'ordering', 'text' => trans('Ordering')],
+                                        ['value' => 'name', 'text' => trans('Name')],
+                                        ['value' => 'created', 'text' => trans('Created Date')],
+                                        ['value' => 'modified', 'text' => trans('Modified Date')],
+                                        ['value' => 'hits', 'text' => trans('Hits')],
+                                        ['value' => 'publish_up', 'text' => trans('Start Publishing')],
+                                        ['value' => 'publish_down', 'text' => trans('Finish Publishing')],
+                                        ['value' => 'id', 'text' => trans('ID')],
+                                    ],
+                                ],
+                                'order_direction' => [
+                                    'label' => trans('Order Direction'),
+                                    'type' => 'select',
+                                    'default' => 'ASC',
+                                    'options' => [
+                                        ['value' => 'ASC', 'text' => trans('Ascending')],
+                                        ['value' => 'DESC', 'text' => trans('Descending')],
+                                    ],
+                                ],
+                            ],
                         ],
                     ],
-                    'lang' => [
-                        'label' => trans('Limit by Language'),
-                        'type' => 'select',
-                        'defaultIndex' => 0,
-                        'options' => [['evaluate' => 'yootheme.builder.languages']],
-                        'show' => 'yootheme.builder.languages.length > 1 || lang',
-                    ],
-                    'order' => [
-                        'label' => trans('Order By'),
-                        'type' => 'select',
-                        'default' => 'ordering',
-                        'options' => [
-                            ['value' => 'ordering', 'text' => trans('Ordering')],
-                            ['value' => 'name', 'text' => trans('Name')],
-                            ['value' => 'created', 'text' => trans('Created Date')],
-                            ['value' => 'modified', 'text' => trans('Modified Date')],
-                            ['value' => 'hits', 'text' => trans('Hits')],
-                            ['value' => 'publish_up', 'text' => trans('Start Publishing')],
-                            ['value' => 'publish_down', 'text' => trans('Finish Publishing')],
-                            ['value' => 'id', 'text' => trans('ID')],
-                        ],
-                    ],
-                    'order_direction' => [
-                        'label' => trans('Order Direction'),
-                        'type' => 'select',
-                        'default' => 'ASC',
-                        'options' => [
-                            ['value' => 'ASC', 'text' => trans('Ascending')],
-                            ['value' => 'DESC', 'text' => trans('Descending')],
-                        ],
-                    ],
-                ],
-            ],
-        ],
                 ],
                 'com_contactenhanced.category' => [
                     'label' => trans('Contact Enhanced List'),
@@ -87,6 +87,22 @@ class LoadBuilderConfig
                                         'class' => 'uk-height-small',
                                     ],
                                 ],
+                                'lang' => [
+                                    'label' => trans('Limit by Language'),
+                                    'type' => 'select',
+                                    'defaultIndex' => 0,
+                                    'options' => [['evaluate' => 'yootheme.builder.languages']],
+                                    'show' => 'yootheme.builder.languages.length > 1 || lang',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                'com_contactenhanced.categories' => [
+                    'label' => trans('Contact Enhanced Thumbnails'),
+                    'fieldset' => [
+                        'default' => [
+                            'fields' => [
                                 'lang' => [
                                     'label' => trans('Limit by Language'),
                                     'type' => 'select',

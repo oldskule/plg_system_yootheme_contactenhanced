@@ -15,22 +15,18 @@ class PlgSystemYootheme_ContactEnhanced extends CMSPlugin
         }
 
         // Register the namespace
-        JLoader::registerNamespace('YOOtheme\Source\ContactEnhanced', __DIR__ . '/src');
+        JLoader::registerNamespace('YOOtheme\\Source\\ContactEnhanced', __DIR__ . '/src');
 
         // Listen for the source.init event
         \YOOtheme\Event::on('source.init', [\YOOtheme\Source\ContactEnhanced\Listener\LoadSourceTypes::class, 'handle']);
 
-        // Listen for the builder.template event
+        // Listen for the builder.template event (YOOtheme 5.x passes a LoadTemplateEvent object)
         \YOOtheme\Event::on('builder.template', [\YOOtheme\Source\ContactEnhanced\Listener\MatchTemplate::class, 'handle']);
 
         // Listen for the BuilderConfig event
         \YOOtheme\Event::on(\YOOtheme\Builder\BuilderConfig::class, [\YOOtheme\Source\ContactEnhanced\Listener\LoadBuilderConfig::class, 'handle']);
 
-        // Listen for the builder.template.load event
-        \YOOtheme\Event::on('builder.template.load', function ($template) {
-            return \YOOtheme\Application::getInstance()
-                ->get(\YOOtheme\Source\ContactEnhanced\Listener\LoadTemplateUrl::class)
-                ->handle($template);
-        });
+        // Listen for the builder.template.load filter event (populates the customizer preview URL)
+        \YOOtheme\Event::on('builder.template.load', [\YOOtheme\Source\ContactEnhanced\Listener\LoadTemplateUrl::class, 'handle']);
     }
 }
