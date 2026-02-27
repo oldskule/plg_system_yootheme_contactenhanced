@@ -3,9 +3,9 @@
 YOOtheme Pro source integration for the **Contact Enhanced** component. It exposes contacts to Dynamic Content, provides template matching for Contact Enhanced views, and adds SEF-friendly links and ordering controls.
 
 ## Requirements
-- Joomla 5.x
+- Joomla 4.x/5.x
 - Contact Enhanced (com_contactenhanced)
-- YOOtheme Pro
+- YOOtheme Pro 4.x
 
 ## Features
 - Source type `ContactEnhanced` with the key fields (IDs, slug, category, author, publish state/dates, hits, location, social fields, params, etc.).
