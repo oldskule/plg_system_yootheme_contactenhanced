@@ -5,7 +5,7 @@ YOOtheme Pro source integration for the **Contact Enhanced** component. It expos
 ## Requirements
 - Joomla 5.x
 - Contact Enhanced (com_contactenhanced)
-- YOOtheme Pro
+- YOOtheme Pro 5.x
 
 ## Features
 - Source type `ContactEnhanced` with the key fields (IDs, slug, category, author, publish state/dates, hits, location, social fields, params, etc.).
